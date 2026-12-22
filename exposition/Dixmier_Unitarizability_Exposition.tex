@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{booktabs}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue,
+  pdftitle={Machine-Checked Resolution of Dixmier's Unitarizability Conjecture for Countable Discrete Groups in Lean 4},
+  pdfauthor={Qin Zhao}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{\textbf{Machine-Checked Resolution of Dixmier's Unitarizability Conjecture for Countable Discrete Groups in Lean 4}}
+\author{Qin Zhao\thanks{Formalization repository: \url{https://github.com/Drag0ndddd1118/dixmier-unitarizability-formalization}.}}
+\date{December 23, 2026}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1950, Jacques Dixmier asked whether every locally compact group whose uniformly bounded Hilbert-space representations are all similar to unitary representations must be amenable. We present a completely self-contained, zero-sorry Lean~4 formalization resolving Dixmier's unitarizability conjecture in the affirmative for every countable discrete group: every countable discrete nonamenable group $G$ admits a uniformly $101$-bounded representation $\pi \colon G \to \mathcal{B}(H)$ on a separable complex Hilbert space $H$ that is not similar to any unitary representation. The formalization consists of 39 self-contained Lean~4 modules under \texttt{OAI/Analysis/\allowbreak Unitarizability/} built against Lean~4 \texttt{v4.34.1} and Mathlib, and passes full kernel axiom auditing depending strictly on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{abstract}
+
+\section{Problem Statement and Formalized Theorem}
+Let $G$ be a discrete group and let $G \to^{\mathrm{b}} \mathbb{C}$ denote the Banach space of bounded complex-valued functions on $G$ with left translation $(L_g f)(x) = f(g^{-1}x)$. Following von Neumann and Dixmier, $G$ is \emph{amenable} if there exists a positive normalized left-invariant complex linear functional $m \colon (G \to^{\mathrm{b}} \mathbb{C}) \to \mathbb{C}$ satisfying $m(\mathbf{1}) = 1$, $m(f) \ge 0$ for real-valued $f \ge 0$, and $m(L_g f) = m(f)$ for all $g \in G$.
+
+A homomorphism $\pi \colon G \to \mathcal{B}(H)$ into bounded linear operators on a complex Hilbert space $H$ is \emph{similar to a unitary representation} if there exists a continuous linear equivalence $S \colon H \simeq_L H$ such that $\|S \pi(g) S^{-1} x\| = \|x\|$ for all $g \in G$ and $x \in H$. Dixmier's classical theorem shows that every amenable group is unitarizable; the converse---Dixmier's unitarizability conjecture (1950)---asks whether nonamenability always produces a uniformly bounded nonunitarizable representation.
+
+\begin{theorem}[\texttt{OAI.Dixmier.main\_theorem\-\_all\_universes}]
+For every countable discrete group $G$ (in any universe $u$) and every target universe $v$, if $G$ is not amenable, then there exist a separable complete complex Hilbert space $H \colon \mathrm{Type}\ v$ and a group homomorphism $\pi \colon G \to \mathcal{B}(H)$ such that
+\[
+\sup_{g \in G} \|\pi(g)\| \le 101 \qquad\text{and}\qquad \pi \text{ is not similar to any unitary representation.}
+\]
+Consequently, every countable discrete unitarizable group is amenable (\texttt{amenable\_of\_unitarizable\-\_all\_universes}).
+\end{theorem}
+
+\section{Proof Architecture and Module Breakdown}
+The formalization is organized into 39 self-contained Lean~4 modules under \texttt{OAI/Analysis/\allowbreak Unitarizability/} with zero external \texttt{OAI} dependencies, progressing through five conceptual layers:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Amenability, Means, and Invariant Projections} (\texttt{Amenable}, \texttt{CompactMean}, \texttt{MeanBounds}, \texttt{VectorMean}, \texttt{Average}, \texttt{AveragedForm}, \texttt{InvariantProjection}): Formalizes positive left-invariant means, weak-$^*$ compactness of mean spaces, averaging of bounded sesquilinear forms, and the correspondence between similarity to a unitary representation and existence of a boundedly invertible positive invariant operator (\texttt{Unitarizer}).
+\item \textbf{Triangular Cocycle Constructions} (\texttt{Regular}, \texttt{Cocycle}, \texttt{Triangular}, \texttt{Model}, \texttt{DiscreteModel}, \texttt{AllDiscrete}): Builds block upper-triangular representations $\pi(g) = \begin{pmatrix} \lambda(g) & c(g) \\ 0 & \lambda(g) \end{pmatrix}$ twisted by bounded derivation cocycles $c$ over the regular representation, reducing nonunitarizability to the absence of bounded coboundary splittings.
+\item \textbf{Complex Frames, Sparse Masks, and Sign Matrices} (\texttt{Frames}, \texttt{ComplexFrames}, \texttt{FrameParameters}, \texttt{FrameSelection}, \texttt{FiniteSigns}, \texttt{SignMatrix}, \texttt{MaskAlgebra}, \texttt{SparseMask}, \texttt{SparseSplitting}, \texttt{Masked}): Constructs finite-dimensional complex frame ensembles and sparse sign-masked operators with explicit quantitative norm and energy controls (\texttt{Parameters}, \texttt{LocalBounds}, \texttt{NearOne}, \texttt{Contracting}, \texttt{EndpointAssignment}, \texttt{FiniteSynthesis}).
+\item \textbf{Sphere Nets, Kernel Obstruction, and Hilbert Direct Sums} (\texttt{SphereNet}, \texttt{NetOperator}, \texttt{KernelEnergy}, \texttt{KernelObstruction}, \texttt{ScaledObstruction}, \texttt{HilbertSum}, \texttt{SumObstruction}): Establishes a quantitative kernel-energy obstruction showing that any putative unitarizer $S$ with bounded condition number $\|S\|\|S^{-1}\|$ forces an invariant mean on $G$, then takes a Hilbert $\ell^2$-direct sum over all finite condition-number thresholds to obtain a single separable representation with uniform norm bound $101$ that fails to be similar to any unitary representation (\texttt{Main}).
+\item \textbf{Universe-Polymorphic Transport} (\texttt{UniverseTransport}): Transfers the witness across arbitrary group and Hilbert-space universes via \texttt{Shrink} and multiplicative equivalences (\texttt{amenable\_of\_mulEquiv}, \texttt{witness\_of\_mulEquiv}), yielding \texttt{OAI.Dixmier.main\_theorem\-\_all\_universes} in full universe generality.
+\end{enumerate}
+
+\section{Kernel Verification and Reproducibility}
+The repository compiles cleanly on Lean~4 \texttt{v4.34.1} with Mathlib commit \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}, with both \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}. Static auditing confirms zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{opaque}, or metaprogramming escape hatches (\texttt{meta}, \texttt{elab}, \texttt{macro}, \texttt{import Lean}). Kernel verification of \texttt{OAI.Dixmier.main\_theorem\-\_all\_universes} via \texttt{\#print axioms} confirms exclusive dependence on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\end{document}
